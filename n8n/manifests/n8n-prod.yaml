@@ -78,6 +78,8 @@ spec:
           value: ""
         - name: N8N_DIAGNOSTICS_CONFIG_BACKEND
           value: ""
+        - name: NODE_FUNCTION_ALLOW_EXTERNAL
+          value: "js-yaml"
         # Credential encryption key and session signing secret (Secret n8n-core,
         # gitignored). The key must match "encryptionKey" in /home/node/.n8n/config.
         - name: N8N_ENCRYPTION_KEY
