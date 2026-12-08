@@ -1,5 +1,5 @@
 image:  # @schema additionalProperties: false
-  tag: 3.8.0
+  tag: 3.8.1
   pullPolicy: IfNotPresent
 
 deployment:
