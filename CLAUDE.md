@@ -46,6 +46,7 @@ This repository contains Kubernetes manifests and Helm values for a k3s-based ho
 - **Zigbee2MQTT**: Multiple instances (zigbee11, zigbee15) with privileged containers for USB access
 - **Mosquitto**: MQTT broker with password authentication
 - **ESPHome**: ESP device management
+- **Matter server** (matter.js) and **OpenThread Border Router** (OTBR): Matter controller and Thread border router, both `hostNetwork: true`. OTBR drives a network-attached Thread radio over TCP and needs IPv6 sysctls in every k3s VM; see `otbr/CLAUDE.md`
 
 ### Data Pipeline
 
@@ -146,5 +147,6 @@ Telegraf uses advanced processors:
 - **Ansible (AWX)**: Automation platform for infrastructure configuration management
 - **Home Assistant → MQTT → Telegraf → VictoriaMetrics**: Smart home metrics pipeline
 - **Zigbee2MQTT → MQTT → Home Assistant**: Zigbee device integration
+- **Thread devices → OTBR → IPv6 → Matter server → Home Assistant**: Matter-over-Thread devices
 - **cert-manager → Cloudflare**: Automated DNS-01 challenge for wildcard certificates
 - **Traefik → Services**: All HTTP/HTTPS ingress routing via IngressRoute CRDs

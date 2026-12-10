@@ -10,7 +10,7 @@ If you have questions or comment on any of this, please email me.
 
 This repository manages a complete home infrastructure stack including:
 
-- **Home Automation**: Home Assistant, Zigbee2MQTT, ESPHome, Mosquitto MQTT
+- **Home Automation**: Home Assistant, Zigbee2MQTT, ESPHome, Mosquitto MQTT, Matter server, OpenThread Border Router
 - **Monitoring**: VictoriaMetrics, Telegraf, Grafana, AlertManager
 - **Logging**: Graylog, OpenSearch (with Prometheus exporter), Fluent-bit
 - **Infrastructure**: Traefik ingress, MetalLB load balancer, cert-manager

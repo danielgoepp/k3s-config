@@ -1,0 +1,121 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: otbr
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: otbr
+  namespace: otbr
+  labels:
+    app: otbr
+spec:
+  replicas: 1
+  revisionHistoryLimit: 0
+  # Never run two otbr-agents against the same radio, even briefly during a rollout
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: otbr
+  template:
+    metadata:
+      labels:
+        app: otbr
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      dnsConfig:
+        options:
+        - name: ndots
+          value: "1"
+      # Not pinned: the other k3s VMs learn the route to the Thread prefix from OTBR's
+      # router advertisements (needs the IPv6 sysctls in every k3s VM, see otbr/CLAUDE.md)
+      containers:
+      - name: otbr
+        image: bnutzer/otbr-tcp
+        imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            cpu: "2000m"
+            memory: "512Mi"
+        env:
+        # SLZB-06 (CC2652P) flashed with Thread RCP firmware, Spinel over TCP on 6638
+        - name: RCP_HOST
+          value: "slzb-06-otbr.goepp.net."
+        - name: RCP_PORT
+          value: "6638"
+        # SMLIGHT: baud 460800, hardware flow control off. The image appends
+        # &uart-flow-control by default; an empty value removes it.
+        - name: RCP_BAUDRATE
+          value: "460800"
+        - name: OTBR_RCP_ADDITIONAL_ARGS
+          value: ""
+        # LAN-facing interface of the k3s VM (hostNetwork = the VM's network
+        # namespace, not the Proxmox host's). Same name on every k3s VM.
+        - name: OTBR_BACKBONE_IF
+          value: "eth0"
+        - name: OTBR_REST_LISTEN_PORT
+          value: "8081"
+        # Only NET_ADMIN/NET_RAW are needed; privileged also disables seccomp/AppArmor.
+        # /dev/net/tun is in containerd's default device allowlist.
+        securityContext:
+          privileged: false
+          capabilities:
+            add:
+              - NET_ADMIN
+              - NET_RAW
+        volumeMounts:
+        # Active dataset and node identity: losing it creates a new Thread network
+        - name: otbr-data
+          mountPath: /var/lib/thread
+        - name: tun-device
+          mountPath: /dev/net/tun
+        ports:
+        - name: http-rest
+          containerPort: 8081
+        readinessProbe:
+          httpGet:
+            path: /node/state
+            port: 8081
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket:
+            port: 8081
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          failureThreshold: 5
+      volumes:
+      - name: otbr-data
+        hostPath:
+          # type Directory: refuse to start if the folder is missing (e.g. CephFS not mounted)
+          # instead of silently creating an empty one and forming a new Thread network
+          path: "/mnt/k3s-prod-data/otbr"
+          type: Directory
+      - name: tun-device
+        hostPath:
+          path: /dev/net/tun
+          type: CharDevice
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: otbr-rest
+  namespace: otbr
+spec:
+  selector:
+    app: otbr
+  type: ClusterIP
+  ports:
+  - name: http-rest
+    port: 8081
+    targetPort: 8081
+    protocol: TCP
