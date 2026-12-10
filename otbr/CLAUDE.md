@@ -20,6 +20,7 @@ OpenThread Border Router (`bnutzer/otbr-tcp`) for the SLZB-06 (CC2652P) flashed 
 
 - `OTBR_BACKBONE_IF=eth0`: the k3s VM's LAN interface. OTBR sends router advertisements and mDNS on it and creates the `wpan0` TUN interface in the k3s VM.
 - Runs with `NET_ADMIN`/`NET_RAW` only, not privileged. `/dev/net/tun` is in containerd's default device allowlist (the `tun` module must be available in the k3s VM kernel; Ubuntu has it).
+- `OTBR_LOG_LEVEL_INT=5` (notice). The image default is 6 (info), which logs every Thread packet received (~19k lines/hour into Graylog) and set off the high-log-volume alert. Level 5 keeps warnings and notices such as `NoAck`/`ChannelAccessFailure` send failures and TREL peer address changes.
 - `strategy: Recreate`: two `otbr-agent` instances must never drive the same radio.
 - Data lives in `/mnt/k3s-prod-data/otbr`, mounted at `/var/lib/thread`. It holds the active dataset (network key, PAN ID, channel). If it is lost, OTBR forms a new Thread network and every Thread device has to be re-paired, so this folder must be included in backups. The hostPath uses `type: Directory`, so create it before the first deploy.
 - The REST API on 8081 has no authentication and is reachable on the k3s VM's IP. The Home Assistant OTBR integration uses it, through the `otbr-rest` Service.

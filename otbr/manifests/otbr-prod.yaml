@@ -63,6 +63,9 @@ spec:
           value: "eth0"
         - name: OTBR_REST_LISTEN_PORT
           value: "8081"
+        # 5 = notice; 6 (image default) logs every Thread packet, ~19k lines/hour
+        - name: OTBR_LOG_LEVEL_INT
+          value: "5"
         # Only NET_ADMIN/NET_RAW are needed; privileged also disables seccomp/AppArmor.
         # /dev/net/tun is in containerd's default device allowlist.
         securityContext:
