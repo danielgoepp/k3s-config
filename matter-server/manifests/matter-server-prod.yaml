@@ -27,10 +27,17 @@ spec:
     spec:
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
       containers:
       - name: matter-server
-        image: ghcr.io/home-assistant-libs/python-matter-server:stable
-        imagePullPolicy: IfNotPresent
+        # matter.js server: drop-in replacement for python-matter-server (same WebSocket API on :5580/ws)
+        image: ghcr.io/matter-js/matterjs-server:stable
+        imagePullPolicy: Always
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
         resources:
           requests:
             cpu: "100m"
@@ -45,12 +52,15 @@ spec:
         - name: matter-server-data
           mountPath: /data
         env:
-        - name: MATTER_SERVER_STORAGE_PATH
+        - name: STORAGE_PATH
           value: /data
       volumes:
       - name: matter-server-data
         hostPath:
-          path: "/mnt/k3s-prod-data/matter-server"
+          # type Directory: refuse to start if the folder is missing (e.g. CephFS not mounted)
+          # instead of silently creating an empty one and starting a new fabric
+          path: "/mnt/k3s-prod-data/matterjs-server"
+          type: Directory
 
 ---
 apiVersion: v1
