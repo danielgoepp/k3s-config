@@ -33,7 +33,7 @@ spec:
       dnsPolicy: ClusterFirstWithHostNet
       containers:
       - name: homeassistant
-        image: ghcr.io/home-assistant/home-assistant:2026.12.1
+        image: ghcr.io/home-assistant/home-assistant:2026.12.2
         imagePullPolicy: IfNotPresent
         securityContext:
           capabilities:
