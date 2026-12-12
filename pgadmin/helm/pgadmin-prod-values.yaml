@@ -1,7 +1,7 @@
 image:
   registry: docker.io
   repository: dpage/pgadmin4
-  tag: 9.19.0
+  tag: 9.20.0
   pullPolicy: IfNotPresent
 
 serverDefinitions:
@@ -36,7 +36,7 @@ VolumePermissions:
 
 extraInitContainers: |
   - name: prepare-pgpass
-    image: docker.io/dpage/pgadmin4:9.19.0
+    image: docker.io/dpage/pgadmin4:9.20.0
     # pgAdmin (server mode) resolves a server's PassFile relative to the user's
     # storage dir, so the file must live there; servers.json uses PassFile "/pgpass".
     command: [ 'sh', '-c', "S=/var/lib/pgadmin/storage && D=$S/dan_goepp.com && mkdir -p $D && cp /tmp/pgpass $D/pgpass && chown -R 5050:5050 $S && chmod 700 $S $D && chmod 600 $D/pgpass" ]
