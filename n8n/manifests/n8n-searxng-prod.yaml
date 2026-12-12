@@ -76,7 +76,7 @@ spec:
           value: "1"
       containers:
       - name: searxng
-        image: ghcr.io/searxng/searxng:2026.12.12-01a122555
+        image: ghcr.io/searxng/searxng:2026.12.12-24d2ed53d
         imagePullPolicy: IfNotPresent
         resources:
           requests:
