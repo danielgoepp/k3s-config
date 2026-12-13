@@ -48,6 +48,10 @@ This repository contains Kubernetes manifests and Helm values for a k3s-based ho
 - **ESPHome**: ESP device management
 - **Matter server** (matter.js) and **OpenThread Border Router** (OTBR): Matter controller and Thread border router, both `hostNetwork: true`. OTBR drives a network-attached Thread radio over TCP and needs IPv6 sysctls in every k3s VM; see `otbr/CLAUDE.md`
 
+### AI Agents
+
+- **Hermes Agent**: Gateway (`nousresearch/hermes-agent`, namespace `hermes`) serving the browser Webapp at `hermes-prod.goepp.net` (9120) and the OpenAI-compatible API at `hermes-api-prod.goepp.net` (8642). Most settings live in `config.yaml`/`.env` on the data volume, not the manifest; see `hermes/CLAUDE.md`
+
 ### Data Pipeline
 
 1. IoT sensors → MQTT (Mosquitto)
