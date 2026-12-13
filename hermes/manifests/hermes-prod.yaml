@@ -65,15 +65,23 @@ spec:
         - name: webapp
           containerPort: 9120
           protocol: TCP
-        readinessProbe:
-          tcpSocket:
+        # First boot syncs dependencies and skills before the API comes up;
+        # allow up to 5 minutes before liveness takes over.
+        startupProbe:
+          httpGet:
+            path: /health
             port: 8642
-          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 30
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8642
           periodSeconds: 10
         livenessProbe:
-          tcpSocket:
+          httpGet:
+            path: /health
             port: 8642
-          initialDelaySeconds: 60
           periodSeconds: 30
       volumes:
       - name: hermes-data
