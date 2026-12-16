@@ -42,6 +42,7 @@ These notes cover the Kubernetes deployment only. Automations, scripts, dashboar
   - OTBR: `http://otbr-rest.otbr.svc.cluster.local:8081` (Thread routing: `otbr/CLAUDE.md`)
   - Wyoming: `wyoming-{whisper,piper,openwakeword}.rhasspy.svc.cluster.local`
   - MQTT: `mosquitto-prod.goepp.net.`
+- **Music Assistant** shows a node IP as its URL. That is expected: zeroconf discovery rewrites it to the address the server announces, so it follows the pod to a new node, and a Service name set by hand would be overwritten
 
 ## Related files in this repo
 
