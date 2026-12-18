@@ -36,7 +36,7 @@ data:
     level = warn
 
     [auth.anonymous]
-    enabled = true
+    enabled = false
 
     [unified_alerting]
     rule_version_record_limit = 5

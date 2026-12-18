@@ -35,7 +35,7 @@ This repository contains Kubernetes manifests and Helm values for a k3s-based ho
   - Kubelet is scraped through the API server node proxy: cAdvisor (`cadvisor-metrics`) and PVC usage (`kubelet-volume-stats`, filtered to `kubelet_volume_stats_*`)
   - CNPG: each database cluster has a `VMPodScrape` for its instance pods, and `cnpg/manifests/cnpg-operator-monitor.yaml` scrapes the operator in `cnpg-system`
 - **Telegraf**: Metrics collection from MQTT, SNMP, UPSd
-- **Grafana**: Visualization (backed by PostgreSQL, uses VictoriaMetrics datasource plugin)
+- **Grafana**: Visualization (backed by PostgreSQL, uses VictoriaMetrics datasource plugin); anonymous access is disabled, so viewing dashboards requires signing in
 - **Graylog**: Log aggregation (StatefulSet)
 - **OpenSearch**: Graylog's search backend (Helm); `opensearch-exporter` publishes cluster health metrics, scraped through `prometheus.io/*` Service annotations and used by a Grafana alert
 - **AlertManager**: Alert routing
