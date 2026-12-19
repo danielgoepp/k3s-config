@@ -1,6 +1,6 @@
 image:
   repository: cr.fluentbit.io/fluent/fluent-bit
-  tag: 5.2.1
+  tag: 5.2.2
   pullPolicy: IfNotPresent
 
 resources:
