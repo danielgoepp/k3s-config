@@ -31,7 +31,7 @@ spec:
           value: "1"
       containers:
       - name: hermes
-        image: nousresearch/hermes-agent:v1.0.8
+        image: nousresearch/hermes-agent:v1.1.0
         imagePullPolicy: IfNotPresent
         # The image's s6 /init starts as root, fixes /opt/data ownership,
         # then drops to the hermes user (UID 10000) to run the gateway.
