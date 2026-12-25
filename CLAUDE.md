@@ -154,3 +154,7 @@ Telegraf uses advanced processors:
 - **Thread devices → OTBR → IPv6 → Matter server → Home Assistant**: Matter-over-Thread devices
 - **cert-manager → Cloudflare**: Automated DNS-01 challenge for wildcard certificates
 - **Traefik → Services**: All HTTP/HTTPS ingress routing via IngressRoute CRDs
+
+## Notes for Claude
+
+- Read each `mcp__homeassistant__ha_get_skill_guide` file at most once per session, and only the reference files the current task needs. Reuse what is already in context. Re-read a file only if its content is no longer in context, or if a write call rejects the `BestPracticeKey` as missing or expired (one file is enough to get a new key)
