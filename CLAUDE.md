@@ -157,4 +157,5 @@ Telegraf uses advanced processors:
 
 ## Notes for Claude
 
+- When calling `mcp__homeassistant__ha_get_logs`, ask for only what you need: set a low `limit` (start around 20), filter with `entity_id`, `search`, `integration` or `level`, and use a short `hours_back` or `start_time`/`end_time` window. Keep `compact` on, and widen only if the answer isn't there
 - Read each `mcp__homeassistant__ha_get_skill_guide` file at most once per session, and only the reference files the current task needs. Reuse what is already in context. Re-read a file only if its content is no longer in context, or if a write call rejects the `BestPracticeKey` as missing or expired (one file is enough to get a new key)
