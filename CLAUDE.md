@@ -12,7 +12,7 @@ This repository contains Kubernetes manifests and Helm values for a k3s-based ho
 
 **Network & Ingress**
 - **Traefik**: Ingress controller deployed as DaemonSet with LoadBalancer service (10.1.11.51)
-  - Custom TCP/UDP entry points: MQTT (1883), SMTP (587), Syslog UDP (1514), GELF UDP (12201), Syncthing (22000)
+  - Custom TCP/UDP entry points: MQTT (1883), SMTP (587), Syslog UDP (1514), GELF UDP (12201), Syncthing (22000), Kubernetes API (6443), Matter WebSocket (5580)
   - Uses Traefik IngressRoute/IngressRouteTCP CRDs for routing
   - Wildcard TLS certificate managed via cert-manager (wildcard-goepp-net-tls)
 - **MetalLB**: L2 load balancer providing IP pool 10.1.11.51-10.1.11.59
@@ -133,7 +133,7 @@ Most Deployments set `ndots: "1"` to prevent unnecessary DNS queries. Services a
 
 ### Security & Secrets
 - Secrets managed via inline YAML (gitignored via `*-secrets.yaml` patterns)
-- Mosquitto uses hashed passwords in ConfigMap
+- Mosquitto reads its config from the hostPath `/mnt/k3s-prod-data/mosquitto/config`; the `mosquitto-config` ConfigMap is not mounted
 - Grafana database credentials in Secrets referenced by environment variables
 
 ### Telegraf Data Processing
@@ -144,7 +144,6 @@ Telegraf uses advanced processors:
 - **Lookup**: Maps sensor names to target MQTT topics for feedback loops (e.g., remote temperature to Mitsubishi heat pumps)
 
 ### Node Selection & Affinity
-- Workloads with USB devices (Zigbee2MQTT) must target specific nodes
 - MetalLB L2Advertisement uses node selectors for IP pool availability
 - Check node labels: `kubectl get nodes --show-labels`
 
