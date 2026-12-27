@@ -43,7 +43,7 @@ This repository contains Kubernetes manifests and Helm values for a k3s-based ho
 ### Home Automation Stack
 
 - **Home Assistant**: Smart home platform with `hostNetwork: true` for mDNS/HomeKit support
-- **Zigbee2MQTT**: Multiple instances (zigbee11, zigbee15) with privileged containers for USB access
+- **Zigbee2MQTT**: Two instances (zigbee11, zigbee15), each using a network coordinator over TCP (port 6638), so the pods need no USB access or node pinning
 - **Mosquitto**: MQTT broker with password authentication
 - **ESPHome**: ESP device management
 - **Matter server** (matter.js) and **OpenThread Border Router** (OTBR): Matter controller and Thread border router, both `hostNetwork: true`. OTBR drives a network-attached Thread radio over TCP and needs IPv6 sysctls in every k3s VM; see `otbr/CLAUDE.md`
