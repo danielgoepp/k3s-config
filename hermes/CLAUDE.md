@@ -13,7 +13,7 @@
 - The manifest sets only `API_SERVER_ENABLED`, `API_SERVER_HOST=0.0.0.0` (default is loopback, unreachable from the Service) and `API_SERVER_KEY` from the Secret `hermes` (`manifests/hermes-secrets.yaml`, gitignored)
 - Hermes loads `/opt/data/.env` with override, so any uncommented `API_SERVER_*` line there silently beats the manifest. `hermes setup` may write one; keep the `.env` copy commented out
 - Everything else is in `/opt/data/config.yaml`:
-  - `webapp:` enables the Webapp (`host: 0.0.0.0`, `port: 9120`, `public_url: https://hermes-prod.goepp.net`). It runs inside the gateway; there are no env vars for it. The old standalone dashboard (`HERMES_DASHBOARD=1`, 9119) is deprecated
+  - `webapp:` enables the Webapp (`host: 0.0.0.0`, `port: 9120`, `public_url: https://hermes-prod.goepp.net`). It runs inside the gateway; there are no env vars for it. Use it rather than the deprecated standalone dashboard (`HERMES_DASHBOARD=1`, 9119)
   - `dashboard.trusted_proxies: ["192.168.0.0/16"]` (Calico pod network) lets Hermes trust Traefik's `X-Forwarded-*` headers. The Webapp's listener reads this from the `dashboard:` section despite the name
   - `dashboard.basic_auth` holds the Webapp login (set with `hermes webapp password`). A non-loopback Webapp refuses to start without an auth provider
   - `terminal.backend: "local"`: there is no Docker daemon in the pod, so the image's `docker` sandbox backend can't work. Explicit `terminal` keys override `TERMINAL_ENV` in `.env`

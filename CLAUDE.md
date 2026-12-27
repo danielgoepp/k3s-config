@@ -71,9 +71,9 @@ This repository contains Kubernetes manifests and Helm values for a k3s-based ho
 - Different node selectors and hostPaths per environment
 
 **Common Resource Patterns**
-- All Deployments use `revisionHistoryLimit: 0` to minimize storage
+- New Deployments set `revisionHistoryLimit: 0` to minimize storage (most existing ones do)
 - `strategy.type: Recreate` for stateful workloads
-- `dnsConfig.options.ndots: "1"` to optimize DNS lookups
+- `dnsConfig.options.ndots: "1"` on most Deployments to optimize DNS lookups (see DNS Configuration)
 - Secrets often inline in manifests (use `.gitignore` to exclude `*-secrets.yaml`)
 
 ## Directory Structure
@@ -83,7 +83,7 @@ This repository contains Kubernetes manifests and Helm values for a k3s-based ho
 ├── manifests/          # Raw Kubernetes YAML manifests
 │   └── <service>-<env>.yaml
 └── helm/              # Helm values files
-    └── <service>-values-<env>.yaml
+    └── <service>-<env>-values.yaml
 ```
 
 Each top-level directory represents a service/application. Some use raw manifests, others use Helm charts with custom values.
@@ -95,14 +95,16 @@ App-specific notes go in `<service-name>/CLAUDE.md` (loaded only when working in
 ### Applying Configurations
 
 ```bash
-# Apply a specific manifest
-kubectl apply -f <service>/manifests/<manifest-file>.yaml
+# Apply a specific manifest. Name the context: homeassistant uses the same
+# namespace and Deployment name on every cluster
+kubectl --context <context> apply -f <service>/manifests/<manifest-file>.yaml
 
-# Apply all manifests for a service
-kubectl apply -f <service>/manifests/
+# Don't apply a whole manifests/ directory: it can hold variants for other
+# clusters (homeassistant) or one-off Jobs (mongodb-restore.yaml)
 
 # Install/upgrade Helm chart
 helm upgrade --install <release-name> <chart-repo>/<chart> \
+  --kube-context <context> \
   -f <service>/helm/<values-file>.yaml \
   --namespace <namespace> --create-namespace
 ```
@@ -127,7 +129,7 @@ kubectl logs -n <namespace> <pod-name> -f
 ## Key Configuration Details
 
 ### DNS Configuration
-All pods use `ndots: "1"` to prevent unnecessary DNS queries. Services are accessed via FQDN (e.g., `mosquitto-prod.goepp.net.`).
+Most Deployments set `ndots: "1"` to prevent unnecessary DNS queries. Services are accessed via FQDN (e.g., `mosquitto-prod.goepp.net.`).
 
 ### Security & Secrets
 - Secrets managed via inline YAML (gitignored via `*-secrets.yaml` patterns)

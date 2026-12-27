@@ -32,7 +32,7 @@ These notes cover the Kubernetes deployment only. Automations, scripts, dashboar
 
 ## Configuration outside the manifest
 
-- **Reverse proxy**: the HTTP settings are no longer in `configuration.yaml`. HA migrated them to `.storage/http`, and they are edited in the UI. Don't add an `http:` block back. Trusted proxies:
+- **Reverse proxy**: the HTTP settings live in `.storage/http` and are edited in the UI. Don't add an `http:` block to `configuration.yaml`. Trusted proxies:
   - prod: `192.168.0.0/16` (Calico pod network) and `10.1.11.0/24` (k3s nodes)
   - Remote Pis: `10.0.0.0/8` (covers the default k3s pod network, `10.42.0.0/16`)
   - A new instance returns 400 through Traefik until "Trust X-Forwarded-For" and the trusted proxies are set
