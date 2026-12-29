@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
       - name: esphome
-        image: esphome/esphome:2026.12.2
+        image: esphome/esphome:2026.12.3
         imagePullPolicy: IfNotPresent
         resources:
           requests:
