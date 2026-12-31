@@ -33,7 +33,7 @@ spec:
         - name: ndots
           value: "1"
       # Not pinned: the other k3s VMs learn the route to the Thread prefix from OTBR's
-      # router advertisements (needs the IPv6 sysctls in every k3s VM, see otbr/CLAUDE.md)
+      # router advertisements (needs IPv6 forwarding in every k3s VM, see otbr/CLAUDE.md)
       containers:
       - name: otbr
         image: bnutzer/otbr-tcp

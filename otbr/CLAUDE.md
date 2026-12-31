@@ -26,21 +26,17 @@ OpenThread Border Router (`bnutzer/otbr-tcp`) for the SLZB-06 (CC2652P) flashed 
 - The REST API on 8081 has no authentication and is reachable on the k3s VM's IP. The Home Assistant OTBR integration uses it, through the `otbr-rest` Service.
 - **Home Assistant OTBR integration URL:** `http://otbr-rest.otbr.svc.cluster.local:8081`. Use the Service name, not a node IP, because the pod is not pinned and can move between k3s VMs. This resolves from HA because HA runs with `dnsPolicy: ClusterFirstWithHostNet`.
 
-## Routing (k3s VM sysctls)
+## Routing (k3s VMs)
 
-Nothing is pinned. OTBR advertises a route to the Thread prefix in its router advertisements on the LAN, and whichever k3s VM runs matter-server or Home Assistant learns it from there. Every k3s VM therefore needs these sysctls (for example in `/etc/sysctl.d/60-otbr.conf`):
+Nothing is pinned. OTBR advertises a route to the Thread prefix in its router advertisements on the LAN, and `systemd-networkd` in every k3s VM learns it from there. On the VM running OTBR, the route is directly on `wpan0`.
+
+Every k3s VM needs one sysctl, because OTBR can run in any of them. Ansible sets it in `/etc/sysctl.d/60-otbr.conf`:
 
 ```ini
 net.ipv6.conf.all.forwarding = 1
-net.ipv6.conf.eth0.accept_ra = 2
-net.ipv6.conf.eth0.accept_ra_rt_info_max_plen = 64
-net.ipv6.conf.eth0.accept_ra_from_local = 1
 ```
 
-- `forwarding = 1` is needed in whichever k3s VM runs OTBR.
-- With forwarding on, the kernel ignores router advertisements unless `accept_ra = 2`.
-- `accept_ra_rt_info_max_plen = 64` lets a k3s VM accept the /64 route OTBR advertises.
-- `accept_ra_from_local = 1` covers OTBR and matter-server landing on the same k3s VM.
+The `accept_ra` sysctls are not needed. `networkd` handles router advertisements on `eth0` itself and sets the kernel's `accept_ra` to 0, so 0 is the expected value.
 
 Check: in the k3s VM running matter-server, `ip -6 route show proto ra` should show `fd…::/64 via fe80::… dev eth0` for the Thread prefix, with OTBR's k3s VM as the `via` address. A `fd…::/64` route without `via` is an on-link LAN prefix, not a Thread route. Routes `via` other addresses belong to other border routers (the HomePods run their own Apple Thread network).
 
